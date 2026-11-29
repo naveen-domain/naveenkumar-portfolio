@@ -86,7 +86,7 @@ nav{border-bottom:0}
 @media(max-width:900px){
  nav{height:68px}
  .menu{display:block}
- .navlinks{display:none;position:absolute;top:68px;left:0;right:0;padding:14px 24px 20px;background:rgba(35,53,69,.98);backdrop-filter:blur(16px);flex-direction:column;gap:3px;border-bottom:1px solid rgba(255,255,255,.16)}
+ .navlinks{display:none;position:absolute;top:68px;left:0;right:0;padding:14px 24px 20px;background:rgba(35,53,69,.98);backdrop-filter:blur(16px);flex-direction:column;gap:3px;border-bottom:1px solid rgba(255,255,255,.16);max-height:calc(100svh - 68px);overflow-y:auto;overscroll-behavior:contain}
  .navlinks.open{display:flex}
  .navlinks a{padding:10px 0;font-size:.9rem}
 }
@@ -191,7 +191,7 @@ header :where(a,button):focus-visible{outline-color:#f0c975}
 <body>
 <div class="page-progress" id="pageProgress" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
-<header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="#home">N<span>K</span>.</a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks" aria-label="Open navigation">☰</button><div class="navlinks" id="navlinks"><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#interests">Interests</a><a href="#certifications">Learning</a><a href="#contact">Contact</a></div></nav></header>
+<header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="#home">N<span>K</span>.</a><button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Open navigation">☰</button><div class="navlinks" id="navlinks"><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#interests">Interests</a><a href="#certifications">Learning</a><a href="#contact">Contact</a></div></nav></header>
 <main id="main">
 <section class="hero" id="home"><div class="wrap hero-inner"><div class="overline">A Computer Science learning journey</div><h1>Hi, I'm<br><span>Naveenkumar.</span></h1><p class="hero-sub">M.Sc. Computer Science Postgraduate</p><p class="hero-copy">Exploring programming, artificial intelligence, machine learning, data science and emerging technologies through study, practice and academic projects.</p><div class="hero-rule" aria-hidden="true"></div><a class="hero-scroll" href="#about" aria-label="Scroll to About section"><span>SCROLL TO EXPLORE</span><i aria-hidden="true">↓</i></a></div></section>
 <section class="about" id="about"><div class="wrap">
@@ -266,8 +266,20 @@ header :where(a,button):focus-visible{outline-color:#f0c975}
 <footer><div class="wrap footer-inner"><span>© <span id="year"></span> Naveenkumar</span><span>Computer Science · Curiosity · Continuous learning</span><a href="#home">Back to top ↑</a></div></footer>
 <script>
 const menu=document.getElementById('menu'),nav=document.getElementById('navlinks');
-menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');menu.textContent=open?'×':'☰';nav.classList.toggle('open',open)});
-nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation');menu.textContent='☰'}));
+function setMenuOpen(open,returnFocus=false){
+ menu.setAttribute('aria-expanded',String(open));
+ menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');
+ menu.textContent=open?'×':'☰';
+ nav.classList.toggle('open',open);
+ if(returnFocus)menu.focus({preventScroll:true});
+}
+menu.addEventListener('click',()=>setMenuOpen(menu.getAttribute('aria-expanded')!=='true'));
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){
+  setMenuOpen(false,true);
+ }
+});
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenuOpen(false,true)));
 document.getElementById('year').textContent=new Date().getFullYear();
 // Reveal content as each full-page chapter enters the viewport.
 const revealTargets=document.querySelectorAll('main section .section-head,main section .education-showcase,main section .skills-board,main section .skill-row,main section .project-card,main section .interest-heading,main section .interest-item,main section .cert-intro,main section .cert-entry,main section .contact-copy,main section .contact-link');
